@@ -209,7 +209,8 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-logs-${{ github.run_id }}-${{ inputs.scenario }}-${{ matrix.kcm.id }}
+          # The mode: a caller reaches this workflow once per mode in one run.
+          name: e2e-logs-${{ github.run_id }}-${{ inputs.test_mode }}-${{ inputs.scenario }}-${{ matrix.kcm.id }}
           path: logs*/
           retention-days: 7
 
