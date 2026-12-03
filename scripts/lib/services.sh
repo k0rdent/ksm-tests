@@ -120,6 +120,17 @@ has_redeploy() {
     [[ "$(yq -r '.redeploy // false' "$SERVICES_FILE")" == "true" ]]
 }
 
+# ── Uninstalling KCM ─────────────────────────────────────────────────────────
+# An `uninstall_kcm: true` scenario ends by taking KCM out of the cluster and
+# checking it left nothing wedged. Off everywhere else: it is destructive, and
+# one scenario proves an uninstall as well as thirteen would. It belongs on a
+# short one, since the scenarios run in parallel and only the longest of them
+# sets the pace -- see steps/uninstall_kcm.sh.
+
+has_uninstall_kcm() {
+    [[ "$(yq -r '.uninstall_kcm // false' "$SERVICES_FILE")" == "true" ]]
+}
+
 # ── Upgrades ─────────────────────────────────────────────────────────────────
 # An `upgrade:` block deploys once, changes some services, then asserts what
 # moved and what did not.

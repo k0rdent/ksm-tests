@@ -35,6 +35,11 @@ on:
         type: boolean
         required: false
         default: false
+      has_uninstall_kcm:
+        description: 'The scenario declares uninstall_kcm'
+        type: boolean
+        required: false
+        default: false
       src_url:
         description: 'Override the KCM repository to build (source mode only)'
         type: string
@@ -200,6 +205,14 @@ jobs:
       - name: '4) Clean up: Remove adopted ClusterDeployment'
         if: inputs.test_mode == 'adopted'
         run: ./scripts/steps/remove_adopted_cluster.sh
+
+      # Last of the pipeline, and after the step above: detaching the adopted
+      # cluster needs KCM, and this is what takes KCM away. Only one scenario
+      # asks for it -- the shortest, so the minutes it costs come out of the
+      # slack between it and whichever scenario is setting the pace.
+      - name: '4) Clean up: Uninstall KCM'
+        if: inputs.has_uninstall_kcm
+        run: ./scripts/steps/uninstall_kcm.sh
 
       - name: Collect diagnostics
         if: failure()

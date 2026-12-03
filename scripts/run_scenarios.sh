@@ -50,6 +50,25 @@ for id in $WANTED; do
 done
 (( ${#ordered[@]} )) || die "No scenarios to run in TEST_MODE=$TEST_MODE"
 
+# A scenario that uninstalls KCM takes the cluster's control plane with it, so
+# it has to go last whatever order it was asked for: every scenario after it
+# would run against a cluster with no KCM in it. Stated here, once, rather than
+# as a rule in the usage that a caller has to remember -- and it keeps the
+# uninstall covered in a serial run instead of quietly dropping it.
+head_ids=() tail_ids=()
+for id in "${ordered[@]}"; do
+    if [[ "$(yq -r '.uninstall_kcm // false' "$SCENARIOS_DIR/$id.yaml")" == "true" ]]; then
+        tail_ids+=("$id")
+    else
+        head_ids+=("$id")
+    fi
+done
+reordered=(${head_ids[@]+"${head_ids[@]}"} ${tail_ids[@]+"${tail_ids[@]}"})
+if [[ "${ordered[*]}" != "${reordered[*]}" ]]; then
+    log "Moved to the end (uninstalls KCM): ${tail_ids[*]}"
+fi
+ordered=("${reordered[@]}")
+
 step "Serial run: ${#ordered[@]} scenario(s) in TEST_MODE=$TEST_MODE on $(basename "$(readlink -f "$KUBECONFIG_MGMT")")"
 printf '   %s\n' "${ordered[@]}"
 (( ${#skipped[@]} )) && log "Not for this mode: ${skipped[*]}"

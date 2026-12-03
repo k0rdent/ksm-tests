@@ -58,4 +58,12 @@ if has_redeploy; then
     "$SCRIPTS_DIR/steps/remove_services.sh"
 fi
 
+# Last, and only where the scenario asks for it: this removes KCM from the
+# cluster, so nothing can run after it. CI gives every scenario a runner and a
+# cluster of its own, and run_scenarios.sh orders a scenario that declares it
+# last -- either way nothing is left to run against the cluster it empties.
+if has_uninstall_kcm; then
+    "$SCRIPTS_DIR/steps/uninstall_kcm.sh"
+fi
+
 ok "$SCENARIO passed in $(( (SECONDS - START) / 60 ))m$(( (SECONDS - START) % 60 ))s"
