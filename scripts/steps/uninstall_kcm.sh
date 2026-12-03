@@ -67,6 +67,20 @@ why_stuck() {
         2>/dev/null || true
 }
 
+# sveltos_state -- every sveltos CRD and what is holding it. The Management
+# removal can wedge on this too, not only the sweep at the end: KCM removes the
+# provider HelmReleases first, and uninstalling the sveltos one deletes its
+# CRDs, which cannot finish while an object of theirs still holds a finalizer.
+# The Management then waits on a Helm release that waits on a finalizer whose
+# owner is on its way out -- so a timeout up there needs the same diagnosis.
+sveltos_state() {
+    local crd
+    while read -r crd; do
+        [[ -n "$crd" ]] || continue
+        why_stuck "$crd"
+    done < <(sveltos_crds)
+}
+
 # ── The Management object ────────────────────────────────────────────────────
 # By name rather than by a hardcoded "kcm": there is only ever one, and a
 # lookup cannot be wrong about it.
@@ -77,8 +91,13 @@ if [[ -z "$mgmt" ]]; then
 else
     kube delete management "$mgmt" --wait=false
     log "Deletion of Management/$mgmt requested"
-    wait_for_absence Management "$mgmt" "" "$UNINSTALL_TIMEOUT" 10 \
-        || die "Management/$mgmt was not removed in ${UNINSTALL_TIMEOUT}s"
+    if ! wait_for_absence Management "$mgmt" "" "$UNINSTALL_TIMEOUT" 10; then
+        sveltos_state >&2
+        die "Management/$mgmt was not removed in ${UNINSTALL_TIMEOUT}s
+If a provider HelmRelease is still listed above, that is what it is waiting
+for -- and a sveltos object still holding a finalizer is what that Helm
+uninstall is waiting for in turn."
+    fi
 fi
 
 # ── The chart ────────────────────────────────────────────────────────────────
