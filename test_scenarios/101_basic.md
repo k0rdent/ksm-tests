@@ -8,6 +8,13 @@
    not the namespace: namespaces linger after earlier scenarios.
 4. The MCS reports `ClusterInReadyState`.
 5. Remove the services: MCS, ServiceSet, helm release and workloads all gone.
+6. Uninstall KCM: delete the `Management`, uninstall the chart, remove the
+   `kcm-system` and `projectsveltos` namespaces.
+7. Delete the sveltos CRDs and watch them actually go. Helm leaves a chart's
+   CRDs behind, so this is what a user meets next -- and each CRD waits on its
+   own objects, whose finalizers only the sveltos controllers remove. Step 6
+   has just uninstalled those controllers, so a CRD still here is KCM having
+   failed to release them while it still could.
 
 ## Scenario schema
 
@@ -36,7 +43,7 @@ flowchart LR
     P3["3) Upgrade services<br/>(skipped)"]
 
     subgraph P4["4) Clean up"]
-        C1["Remove services"] --> C2["Remove k0s cluster"]
+        C1["Remove services"] --> C2["Uninstall KCM"] --> C3["Remove k0s cluster"]
     end
 
     P1 --> P2 --> P3 --> P4
@@ -50,7 +57,7 @@ flowchart LR
     class P1,P3 off
     class D1,D2 purple
     class DM,T1,M1 pink
-    class C1,C2 green
+    class C1,C2,C3 green
     class W2 bare
 ```
 

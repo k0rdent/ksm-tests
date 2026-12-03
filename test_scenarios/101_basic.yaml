@@ -2,6 +2,13 @@ name: 101_basic
 group: Basics
 description: One service, no dependencies -- the baseline MultiClusterService path.
 
+# Ends by uninstalling KCM and checking nothing is left wedged -- in particular
+# that the sveltos CRDs can still be deleted once their controllers are gone.
+# Only here: this is the shortest scenario, and the scenarios run in parallel,
+# so the few minutes an uninstall takes come out of its headroom rather than
+# out of the pipeline.
+uninstall_kcm: true
+
 # Charts come from k0rdent/catalog's registry. Those are thin wrappers that
 # declare the upstream chart as a dependency of the same name, so values must
 # be nested one level under that name, exactly as catalog's own example does.
