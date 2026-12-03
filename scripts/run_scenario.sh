@@ -62,7 +62,11 @@ fi
 # cluster, so nothing can run after it. CI gives every scenario a runner and a
 # cluster of its own, and run_scenarios.sh orders a scenario that declares it
 # last -- either way nothing is left to run against the cluster it empties.
-if has_uninstall_kcm; then
+# UNINSTALL_KCM=false is for a caller that shares one cluster across several
+# separate runs -- e2e-serial.yml does, a step per scenario -- and so has to
+# keep the uninstall for the end of the job rather than let the first scenario
+# that declares it take KCM away from the rest.
+if [[ "${UNINSTALL_KCM:-true}" == "true" ]] && has_uninstall_kcm; then
     "$SCRIPTS_DIR/steps/uninstall_kcm.sh"
 fi
 
