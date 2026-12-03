@@ -222,6 +222,11 @@ jobs:
       SRC_URL: ${{ inputs.SRC_URL }}
       SCENARIOS: ${{ inputs.scenarios }}
       TEST_MODE: ${{ matrix.provider }}
+      # One cluster, a step per scenario: a scenario that declares
+      # uninstall_kcm would take KCM away from every step after it, and
+      # 101_basic is the first of them. The job does the uninstall once, at the
+      # end, in the clean-up step below.
+      UNINSTALL_KCM: 'false'
       # The provider knobs. Secrets stay secrets; the rest are repository
       # variables so a region or an instance family can change without a
       # commit. check_<provider>_creds.sh reports all the missing ones at once
@@ -429,6 +434,13 @@ jobs:
       - name: '4) Clean up: Remove adopted ClusterDeployment'
         if: always() && env.TEST_MODE == 'adopted'
         run: ./scripts/steps/remove_adopted_cluster.sh
+
+      # After the scenarios and the cluster above, before the diagnostics: this
+      # is the one place in a serial run where KCM is taken out of a cluster
+      # that is still up, and a failure here is a finding, not a teardown
+      # nuisance. Unconditional -- the environment always has KCM in it.
+      - name: '4) Clean up: Uninstall KCM'
+        run: ./scripts/steps/uninstall_kcm.sh
 
       - name: Collect diagnostics
         if: failure()
