@@ -3,7 +3,9 @@ group: Service upgrades
 description: >-
   Issue #3, scenario 1: a deployed dependsOn chain where one service is then
   upgraded. Only that service may roll out; the one in front of it and the one
-  behind it must both stay exactly as they were.
+  behind it must both stay exactly as they were. The one in front also moves to
+  a ServiceTemplate of a new version over the same chart, which must not hold
+  the upgrade back.
 
 # cert-manager is in the middle so both directions are checked at once.
 upgrade:
@@ -11,6 +13,12 @@ upgrade:
     - name: cert-manager
       # A minor bump, so the change is visible in the template and chart names.
       version: 1.21.1
+    # The same chart under a ServiceTemplate of a newer version, as a catalog
+    # repackaging does. KCM sees traefik at a new version, but nothing renders
+    # differently, so helm has nothing to do -- and cert-manager, which
+    # dependsOn traefik, must not wait for a rollout that never comes (KSM-207).
+    - name: traefik
+      templateVersion: 41.2.1
   expect:
     rolledOut:
       - cert-manager

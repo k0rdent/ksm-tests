@@ -118,6 +118,11 @@ while IFS="$SERVICE_SEP" read -r name chart version _repo _ns _dep _wait; do
         kube delete servicetemplate "$(template_name_for "$chart" "$v")" \
             -n "$NAMESPACE" --ignore-not-found
     done < <(all_versions_for "$name")
+    tv="$(template_version "$name" upgraded)"
+    if [[ -n "$tv" ]]; then
+        kube delete servicetemplate "$(template_name_for "$chart" "$tv")" \
+            -n "$NAMESPACE" --ignore-not-found
+    fi
     kube delete helmrepository "$name" -n "$NAMESPACE" --ignore-not-found
 done < <(all_services_rows)
 

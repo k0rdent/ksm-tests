@@ -213,6 +213,20 @@ effective_values() {
     service_values "$1"
 }
 
+# template_version NAME MODE -- the ServiceTemplate's own spec.version, when the
+# upgrade gives the service one that differs from its chart's; empty otherwise.
+template_version() {
+    if [[ "${2:-}" == "upgraded" ]]; then upgrade_field "$1" templateVersion; fi
+}
+
+# effective_template NAME CHART VERSION MODE -- the ServiceTemplate the service
+# is pinned to, named after its templateVersion when it has one.
+effective_template() {
+    local tv
+    tv="$(template_version "$1" "$4")"
+    template_name_for "$2" "${tv:-$3}"
+}
+
 # ── ServiceTemplateChains and stepwise upgrades ──────────────────────────────
 # Scenarios write chart versions; the ServiceTemplate names are derived.
 
@@ -298,25 +312,12 @@ EOF
     done < <(chain_versions)
 }
 
-# render_templates FILE MODE -- a HelmRepository and ServiceTemplate per
-# service and version. Unchanged entries render identically, so re-applying is
-# a no-op for them.
-# shellcheck disable=SC2153 # NAMESPACE is from common.sh, not a typo for $_ns
-render_templates() {
-    local out="$1" mode="${2:-initial}"
-    : > "$out"
-    local name chart version repo _ns _dep _wait tmpl
-    while IFS="$SERVICE_SEP" read -r name chart version repo _ns _dep _wait; do
-        [[ -n "$name" ]] || continue
-        # Every version the scenario can move between, not just the current.
-        local versions
-        versions="$({ effective_version "$name" "$mode" "$version"; all_versions_for "$name"; } \
-                    | awk 'NF && !seen[$0]++')"
-        local v
-        for v in $versions; do
-        version="$v"
-        tmpl="$(template_name_for "$chart" "$version")"
-        cat >> "$out" <<EOF
+# render_template FILE NAME CHART VERSION REPO [TEMPLATE_VERSION] -- one
+# HelmRepository and ServiceTemplate. TEMPLATE_VERSION, when given, names the
+# template and becomes its spec.version; the chart stays at VERSION.
+render_template() {
+    local out="$1" name="$2" chart="$3" version="$4" repo="$5" tv="${6:-}"
+    cat >> "$out" <<EOF
 ---
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: HelmRepository
@@ -336,9 +337,12 @@ spec:
 apiVersion: k0rdent.mirantis.com/v1beta1
 kind: ServiceTemplate
 metadata:
-  name: $tmpl
+  name: $(template_name_for "$chart" "${tv:-$version}")
   namespace: $NAMESPACE
 spec:
+EOF
+    [[ -z "$tv" ]] || echo "  version: $tv" >> "$out"
+    cat >> "$out" <<EOF
   helm:
     chartSpec:
       chart: $chart
@@ -348,6 +352,32 @@ spec:
         kind: HelmRepository
         name: $name
 EOF
+}
+
+# render_templates FILE MODE -- a HelmRepository and ServiceTemplate per
+# service and version. Unchanged entries render identically, so re-applying is
+# a no-op for them.
+# shellcheck disable=SC2153 # NAMESPACE is from common.sh, not a typo for $_ns
+render_templates() {
+    local out="$1" mode="${2:-initial}"
+    : > "$out"
+    local name chart version repo _ns _dep _wait tv
+    while IFS="$SERVICE_SEP" read -r name chart version repo _ns _dep _wait; do
+        [[ -n "$name" ]] || continue
+        # A ServiceTemplate of its own version over the same chart: KCM sees a
+        # new version, helm has nothing to do.
+        tv="$(template_version "$name" "$mode")"
+        if [[ -n "$tv" ]]; then
+            render_template "$out" "$name" "$chart" \
+                "$(effective_version "$name" "$mode" "$version")" "$repo" "$tv"
+        fi
+        # Every version the scenario can move between, not just the current.
+        local versions
+        versions="$({ effective_version "$name" "$mode" "$version"; all_versions_for "$name"; } \
+                    | awk 'NF && !seen[$0]++')"
+        local v
+        for v in $versions; do
+        render_template "$out" "$name" "$chart" "$v" "$repo"
         done
     done < <(all_services_rows)
 }
@@ -406,7 +436,7 @@ EOF
         [[ -n "$name" ]] || continue
         version="$(effective_version "$name" "$mode" "$version")"
         {
-            echo "      - template: $(template_name_for "$chart" "$version")"
+            echo "      - template: $(effective_template "$name" "$chart" "$version" "$mode")"
             echo "        name: $name"
             echo "        namespace: $namespace"
             # KCM then only accepts targets the chain says are reachable.
