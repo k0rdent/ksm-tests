@@ -59,7 +59,7 @@ while read -r name; do
     [[ -n "$name" ]] || continue
     chart="$(service_field "$name" chart)"
     version="$(effective_version "$name" upgraded)"
-    wait_for_valid ServiceTemplate "$(template_name_for "$chart" "$version")" \
+    wait_for_valid ServiceTemplate "$(effective_template "$name" "$chart" "$version" upgraded)" \
         "$NAMESPACE" "$TEMPLATES_TIMEOUT"
 done < <(upgrade_names)
 

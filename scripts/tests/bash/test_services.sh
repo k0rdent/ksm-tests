@@ -193,7 +193,8 @@ assert_eq "101_basic has no upgrade block" "1" "$(has_upgrade && echo 0 || echo 
 
 SERVICES_FILE="$SCENARIOS_DIR/301_upgrade.yaml"
 assert_eq "the valid upgrade has one" "0" "$(has_upgrade && echo 0 || echo 1)"
-assert_eq "it upgrades cert-manager" "cert-manager" "$(upgrade_names | tr '\n' ' ' | sed 's/ $//')"
+assert_eq "it upgrades cert-manager and re-templates traefik" "cert-manager traefik" \
+    "$(upgrade_names | tr '\n' ' ' | sed 's/ $//')"
 assert_eq "to a version that exists" "1.21.1" "$(upgrade_field cert-manager version)"
 assert_eq "it is not atomic" "null" \
     "$(SERVICES_FILE="$SERVICES_FILE" bash -c 'scenario_helm_options 0' 2>/dev/null | yq -r '.atomic')"
@@ -205,6 +206,10 @@ assert_eq "the upgrade moves to the new one" "1.21.1" \
     "$(effective_version cert-manager upgraded)"
 assert_eq "services with no override are unaffected" "41.2.0" \
     "$(effective_version traefik upgraded)"
+# templateVersion moves the ServiceTemplate, not the chart.
+assert_eq "a templateVersion leaves the chart version alone" "41.2.0" \
+    "$(effective_version traefik upgraded)"
+assert_eq "and applies only in upgraded mode" "" "$(template_version traefik initial)"
 
 # An upgrade that changes nothing would pass every check while testing nothing.
 before="$(mktemp)"; after="$(mktemp)"
@@ -213,8 +218,28 @@ assert_eq "the initial MCS pins the old template" "cert-manager-1-20-2" \
     "$(yq -r '.spec.serviceSpec.services[] | select(.name=="cert-manager") | .template' "$before")"
 assert_eq "the upgraded MCS pins the new one" "cert-manager-1-21-1" \
     "$(yq -r '.spec.serviceSpec.services[] | select(.name=="cert-manager") | .template' "$after")"
-assert_eq "untouched services keep their template" "traefik-41-2-0" \
+assert_eq "untouched services keep their template" "kserve-crd-0-18-0" \
+    "$(yq -r '.spec.serviceSpec.services[] | select(.name=="kserve-crd") | .template' "$after")"
+assert_eq "the initial MCS pins traefik to its chart's template" "traefik-41-2-0" \
+    "$(yq -r '.spec.serviceSpec.services[] | select(.name=="traefik") | .template' "$before")"
+assert_eq "the upgraded MCS pins it to the templateVersion's" "traefik-41-2-1" \
     "$(yq -r '.spec.serviceSpec.services[] | select(.name=="traefik") | .template' "$after")"
+
+# The re-templated traefik must differ in spec.version alone, or helm would have
+# something to do and the scenario would no longer test a no-op dependency.
+tmpl_before="$(mktemp)"; tmpl_after="$(mktemp)"
+render_templates "$tmpl_before" initial; render_templates "$tmpl_after" upgraded
+st() { yq -r "select(.kind==\"ServiceTemplate\" and .metadata.name==\"$2\") | $3" "$1"; }
+assert_eq "the initial deploy renders no re-templated traefik" "" \
+    "$(st "$tmpl_before" traefik-41-2-1 .metadata.name)"
+assert_eq "the initial templates carry no spec.version" "" \
+    "$(yq -r 'select(.kind=="ServiceTemplate") | .spec.version // ""' "$tmpl_before" | sort -u | tr -d '\n')"
+assert_eq "the upgrade renders it with its own spec.version" "41.2.1" \
+    "$(st "$tmpl_after" traefik-41-2-1 .spec.version)"
+assert_eq "over the very same chart version" "41.2.0" \
+    "$(st "$tmpl_after" traefik-41-2-1 .spec.helm.chartSpec.version)"
+assert_eq "and the old template is still rendered" "41.2.0" \
+    "$(st "$tmpl_after" traefik-41-2-0 .spec.helm.chartSpec.version)"
 
 # How the MCS finds the cluster, which is the whole difference between the
 # modes. Every one that has a ClusterDeployment selects it by label, and the
