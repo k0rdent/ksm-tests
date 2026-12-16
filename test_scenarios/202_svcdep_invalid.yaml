@@ -33,7 +33,14 @@ services:
     namespace: cert-manager
     dependsOn: traefik
     # A negative replica count is rejected, so the release fails.
+    # A cluster of its own has no cert-manager, so this copy has to bring the
+    # CRDs: without them the chart's post-install check never passes.
     values: |
+      cert-manager:
+        crds:
+          enabled: true
+        replicaCount: -1
+    valuesTestModeSelf: |
       cert-manager:
         # crds/fullnameOverride as everywhere else, so this still fails on the
         # rejected replicaCount and not on KCM's ownership of the CRDs.

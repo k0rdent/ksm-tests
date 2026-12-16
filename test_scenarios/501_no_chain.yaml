@@ -18,7 +18,13 @@ services:
     repo: oci://ghcr.io/k0rdent/catalog/charts
     namespace: cert-manager
     waitForPods: cert-manager-
+    # A cluster of its own has no cert-manager, so this copy has to bring the
+    # CRDs: without them the chart's post-install check never passes.
     values: |
+      cert-manager:
+        crds:
+          enabled: true
+    valuesTestModeSelf: |
       cert-manager:
         # KCM runs its own cert-manager in this management cluster and its helm
         # release owns the CRDs, so this copy must not install them and needs

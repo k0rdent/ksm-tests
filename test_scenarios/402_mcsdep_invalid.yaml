@@ -14,7 +14,14 @@ multiClusterServices:
         repo: oci://ghcr.io/k0rdent/catalog/charts
         namespace: cert-manager
         # A negative replica count is refused, so the release never installs.
+        # A cluster of its own has no cert-manager, so this copy has to bring the
+        # CRDs: without them the chart's post-install check never passes.
         values: |
+          cert-manager:
+            crds:
+              enabled: true
+            replicaCount: -1
+        valuesTestModeSelf: |
           cert-manager:
             # KCM owns the cert-manager CRDs in this cluster; see the note above.
             crds:
