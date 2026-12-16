@@ -112,7 +112,8 @@ for (( i = 0; i < STEPS; i++ )); do
         ok "'$SVC' upgraded to $target"
         while read -r via; do
             [[ -n "$via" ]] || continue
-            history_versions | grep -qx "$via" \
+            # not a pipe: grep -q leaves at the first match and pipefail fails the writer
+            grep -qx "$via" <<< "$(history_versions)" \
                 || { helm_child history "$SVC" -n "$NS" 2>&1 | tail -8 >&2
                      die "'$SVC' reached $target without ever being on $via -- the chain says it must step through it"; }
             log "── passed through $via on the way"
