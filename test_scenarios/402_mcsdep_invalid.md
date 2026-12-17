@@ -23,13 +23,13 @@ flowchart LR
             direction LR
             subgraph D1["Install ServiceTemplates"]
                 direction TB
-                T1["cert-manager-1-20-2"] ~~~ T2["traefik-41-2-0"]
+                T1["cert-manager-1-19-3"] ~~~ T2["traefik-41-2-0"]
             end
 
             subgraph D2["Deploy MultiClusterServices<br/>created together"]
                 direction TB
                 subgraph DMB["mcs-402-mcsdep-invalid-base"]
-                    M1["cert-manager-1-20-2<br/>never healthy"]
+                    M1["cert-manager-1-19-3<br/>never healthy"]
                 end
 
                 subgraph DMD["mcs-402-mcsdep-invalid-dependent"]

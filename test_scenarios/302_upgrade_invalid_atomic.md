@@ -8,10 +8,10 @@
    sveltos reinstall rather than upgrade.
 3. Record the state everything later is judged against: helm revision, chart version
    and pod UIDs per service.
-4. Upgrade `cert-manager` to 1.21.1 with `replicaCount: -1` on top, so it is the
+4. Upgrade `cert-manager` to 1.21.3 with `replicaCount: -1` on top, so it is the
    upgrade that fails. Unlike [`202_svcdep_invalid`](202_svcdep_invalid.md) there is a
    previous healthy state to return to.
-5. Wait for the release to settle back on chart `1.20.2`, `deployed`, at a higher
+5. Wait for the release to settle back on chart `1.19.3`, `deployed`, at a higher
    revision than before. Helm reports `failed` briefly on the way, so only a sustained
    reading decides: 90s on a failed release, or 90s with no release at all, and the
    scenario fails — removed instead of rolled back is its own verdict.
@@ -31,13 +31,13 @@ flowchart LR
             direction LR
             subgraph D1["Install ServiceTemplates"]
                 direction TB
-                T1["traefik-41-2-0"] ~~~ T2["cert-manager-1-20-2"] ~~~ T3["kserve-crd-0-18-0"]
+                T1["traefik-41-2-0"] ~~~ T2["cert-manager-1-19-3"] ~~~ T3["kserve-crd-0-18-0"]
             end
 
             subgraph D2["Deploy MultiClusterService<br/>helmOptions.atomic"]
                 subgraph DM["mcs-302-upgrade-invalid-atomic"]
                     direction TB
-                    M1["traefik-41-2-0"] --> M2["cert-manager-1-20-2"] --> M3["kserve-crd-0-18-0"]
+                    M1["traefik-41-2-0"] --> M2["cert-manager-1-19-3"] --> M3["kserve-crd-0-18-0"]
                 end
             end
 
@@ -57,7 +57,7 @@ flowchart LR
                 %% a subgraph makes mermaid drop its direction.
                 subgraph UC[" "]
                     direction LR
-                    V2["cert-manager-1-20-2"] --> V4["cert-manager-1-21-1<br/>refused"]
+                    V2["cert-manager-1-19-3"] --> V4["cert-manager-1-21-3<br/>refused"]
                     V4 -- "rolled back" --> V2
                 end
 

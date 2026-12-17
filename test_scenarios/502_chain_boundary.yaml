@@ -7,11 +7,11 @@ description: >-
 
 templateChain:
   supportedTemplates:
-    - version: 1.20.2      # deliberately no availableUpgrades
+    - version: 1.19.3      # deliberately no availableUpgrades
 
 upgrade:
   steps:
-    - version: 1.21.1
+    - version: 1.21.3
       expect: rejected
   # Long enough to tell a refusal from something merely slow.
   graceSeconds: 120
@@ -19,7 +19,7 @@ upgrade:
 services:
   - name: cert-manager
     chart: cert-manager
-    version: 1.20.2
+    version: 1.19.3
     repo: oci://ghcr.io/k0rdent/catalog/charts
     namespace: cert-manager
     waitForPods: cert-manager-

@@ -61,7 +61,7 @@ flowchart LR
             direction LR
             subgraph D1["Install ServiceTemplates"]
                 direction TB
-                T1["cert-manager-1-20-2"] ~~~ T2["kserve-crd-0-18-0"] ~~~ T3["traefik-41-2-0"] ~~~ T4["kserve-resources-0-18-0"]
+                T1["cert-manager-1-19-3"] ~~~ T2["kserve-crd-0-18-0"] ~~~ T3["traefik-41-2-0"] ~~~ T4["kserve-resources-0-18-0"]
             end
 
             subgraph D0["Applied first<br/>dependencies do not exist yet"]
@@ -71,7 +71,7 @@ flowchart LR
             subgraph D2["Deploy MultiClusterServices<br/>created together"]
                 direction TB
                 subgraph DMC["mcs-403-mcsdep-diamond-certs"]
-                    M1["cert-manager-1-20-2"]
+                    M1["cert-manager-1-19-3"]
                 end
 
                 subgraph DMR["mcs-403-mcsdep-diamond-crds"]

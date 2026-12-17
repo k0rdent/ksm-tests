@@ -12,7 +12,7 @@ upgrade:
   services:
     - name: cert-manager
       # A minor bump, so the change is visible in the template and chart names.
-      version: 1.21.1
+      version: 1.21.3
     # The same chart under a ServiceTemplate of a newer version, as a catalog
     # repackaging does. KCM sees traefik at a new version, but nothing renders
     # differently, so helm has nothing to do -- and cert-manager, which
@@ -36,7 +36,7 @@ services:
 
   - name: cert-manager
     chart: cert-manager
-    version: 1.20.2
+    version: 1.19.3
     repo: oci://ghcr.io/k0rdent/catalog/charts
     namespace: cert-manager
     dependsOn: traefik

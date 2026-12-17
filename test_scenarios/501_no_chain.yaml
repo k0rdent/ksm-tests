@@ -8,13 +8,13 @@ description: >-
 # Without a chain nothing is gated and any declared template is accepted.
 upgrade:
   steps:
-    - version: 1.21.1
+    - version: 1.21.3
       expect: applied
 
 services:
   - name: cert-manager
     chart: cert-manager
-    version: 1.20.2
+    version: 1.19.3
     repo: oci://ghcr.io/k0rdent/catalog/charts
     namespace: cert-manager
     waitForPods: cert-manager-

@@ -195,14 +195,14 @@ SERVICES_FILE="$SCENARIOS_DIR/301_upgrade.yaml"
 assert_eq "the valid upgrade has one" "0" "$(has_upgrade && echo 0 || echo 1)"
 assert_eq "it upgrades cert-manager and re-templates traefik" "cert-manager traefik" \
     "$(upgrade_names | tr '\n' ' ' | sed 's/ $//')"
-assert_eq "to a version that exists" "1.21.1" "$(upgrade_field cert-manager version)"
+assert_eq "to a version that exists" "1.21.3" "$(upgrade_field cert-manager version)"
 assert_eq "it is not atomic" "null" \
     "$(SERVICES_FILE="$SERVICES_FILE" bash -c 'scenario_helm_options 0' 2>/dev/null | yq -r '.atomic')"
 # The override must apply only in upgraded mode, or the first deploy would
 # already install the new version and there would be nothing to upgrade.
-assert_eq "the initial deploy keeps the old version" "1.20.2" \
+assert_eq "the initial deploy keeps the old version" "1.19.3" \
     "$(effective_version cert-manager initial)"
-assert_eq "the upgrade moves to the new one" "1.21.1" \
+assert_eq "the upgrade moves to the new one" "1.21.3" \
     "$(effective_version cert-manager upgraded)"
 assert_eq "services with no override are unaffected" "41.2.0" \
     "$(effective_version traefik upgraded)"
@@ -214,9 +214,9 @@ assert_eq "and applies only in upgraded mode" "" "$(template_version traefik ini
 # An upgrade that changes nothing would pass every check while testing nothing.
 before="$(mktemp)"; after="$(mktemp)"
 render_mcs "$before" initial; render_mcs "$after" upgraded
-assert_eq "the initial MCS pins the old template" "cert-manager-1-20-2" \
+assert_eq "the initial MCS pins the old template" "cert-manager-1-19-3" \
     "$(yq -r '.spec.serviceSpec.services[] | select(.name=="cert-manager") | .template' "$before")"
-assert_eq "the upgraded MCS pins the new one" "cert-manager-1-21-1" \
+assert_eq "the upgraded MCS pins the new one" "cert-manager-1-21-3" \
     "$(yq -r '.spec.serviceSpec.services[] | select(.name=="cert-manager") | .template' "$after")"
 assert_eq "untouched services keep their template" "kserve-crd-0-18-0" \
     "$(yq -r '.spec.serviceSpec.services[] | select(.name=="kserve-crd") | .template' "$after")"
@@ -267,7 +267,7 @@ SERVICES_FILE="$SCENARIOS_DIR/302_upgrade_invalid_atomic.yaml"
 assert_eq "the atomic scenario sets atomic" "true" \
     "$(scenario_helm_options 0 | yq -r '.atomic')"
 assert_eq "it expects a failure" "cert-manager" "$(upgrade_expect_field failed)"
-assert_eq "and a rollback target" "1.20.2" "$(upgrade_expect_field rolledBackTo)"
+assert_eq "and a rollback target" "1.19.3" "$(upgrade_expect_field rolledBackTo)"
 # The rollback target must be the version actually deployed first, otherwise
 # the assertion could pass against a version that was never running.
 assert_eq "the rollback target is the deployed version" \
@@ -276,9 +276,9 @@ assert_contains "the values override applies" "$(effective_values cert-manager u
     "replicaCount: -1"
 # The upgrade must be a real version change too, not a bare values edit --
 # otherwise it exercises a different code path in the provider.
-assert_eq "the atomic upgrade also bumps the version" "1.21.1" \
+assert_eq "the atomic upgrade also bumps the version" "1.21.3" \
     "$(effective_version cert-manager upgraded)"
-assert_eq "and starts from the rollback target" "1.20.2" \
+assert_eq "and starts from the rollback target" "1.19.3" \
     "$(effective_version cert-manager initial)"
 # The override replaces rather than merges, so anything that must survive the
 # upgrade has to be repeated in it. Only replicaCount should differ.
@@ -299,7 +299,7 @@ assert_contains "while every other mode installs them" \
 render_mcs "$after" upgraded
 assert_eq "atomic reaches every service in the MCS" "true" \
     "$(yq -r '.spec.serviceSpec.services[] | select(.name=="cert-manager") | .helmOptions.atomic' "$after")"
-assert_eq "the atomic upgrade pins the new chart version" "cert-manager-1-21-1" \
+assert_eq "the atomic upgrade pins the new chart version" "cert-manager-1-21-3" \
     "$(yq -r '.spec.serviceSpec.services[] | select(.name=="cert-manager") | .template' "$after")"
 assert_contains "the invalid values are rendered" "$(cat "$after")" "replicaCount: -1"
 # Sveltos keeps two revisions by default, which is fewer than a chain needs to
@@ -348,7 +348,7 @@ export SERVICES_FILE
 # test is about what gets rendered, not about the cluster converging.
 TEMPLATES_TIMEOUT=1 bash "$SCRIPTS_DIR/steps/install_servicetemplate.sh" >/dev/null 2>&1 || true
 tmpls="$(cat "$WORKDIR/service-templates.rendered.yaml" 2>/dev/null)"
-assert_contains "renders the cert-manager ServiceTemplate" "$tmpls" "name: cert-manager-1-20-2"
+assert_contains "renders the cert-manager ServiceTemplate" "$tmpls" "name: cert-manager-1-19-3"
 assert_contains "renders the kserve ServiceTemplate" "$tmpls" "name: kserve-resources-0-18-0"
 assert_contains "labels the repo for flux" "$tmpls" "k0rdent.mirantis.com/managed"
 assert_contains "marks the catalog repo as OCI" "$tmpls" "type: oci"
@@ -358,7 +358,7 @@ assert_eq "one ServiceTemplate per service" 3 "$(grep -c '^kind: ServiceTemplate
 
 MCS_TIMEOUT=1 bash "$SCRIPTS_DIR/steps/deploy_mcs.sh" >/dev/null 2>&1 || true
 mcs="$(cat "$WORKDIR/service-mcs.rendered.yaml" 2>/dev/null)"
-assert_contains "MCS lists cert-manager" "$mcs" "- template: cert-manager-1-20-2"
+assert_contains "MCS lists cert-manager" "$mcs" "- template: cert-manager-1-19-3"
 assert_contains "MCS targets the kserve namespace" "$mcs" "namespace: kserve"
 assert_eq "MCS lists every service" 3 "$(grep -c '^      - template:' <<< "$mcs")"
 

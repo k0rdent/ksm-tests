@@ -7,14 +7,14 @@
    ready where declared.
 3. Record the state everything later is judged against: helm revision, chart version
    and pod UIDs per service.
-4. Install the ServiceTemplate for `cert-manager` 1.21.1 and patch the MCS to it.
+4. Install the ServiceTemplate for `cert-manager` 1.21.3 and patch the MCS to it.
    `cert-manager` sits in the middle, so both directions are checked at once.
    In the same patch `traefik` moves to `traefik-41-2-1`, a ServiceTemplate whose
    `spec.version` is 41.2.1 over the unchanged 41.2.0 chart. KCM sees a new version,
    helm nothing to apply; `cert-manager` depends on `traefik` and must not wait for a
    rollout that never comes (KSM-207).
 5. `cert-manager` — the ServiceSet says `Deployed` and the helm release is on chart
-   `1.21.1`, `deployed`. The status matters as much as the version: helm stamps the new
+   `1.21.3`, `deployed`. The status matters as much as the version: helm stamps the new
    revision as soon as the upgrade starts.
 6. `traefik` and `kserve-crd` — same chart version and the very same pod UIDs, `traefik`
    despite its new ServiceTemplate. A moved helm revision with unchanged pods is only
@@ -33,13 +33,13 @@ flowchart LR
             direction LR
             subgraph D1["Install ServiceTemplates"]
                 direction TB
-                T1["traefik-41-2-0"] ~~~ T2["cert-manager-1-20-2"] ~~~ T3["kserve-crd-0-18-0"]
+                T1["traefik-41-2-0"] ~~~ T2["cert-manager-1-19-3"] ~~~ T3["kserve-crd-0-18-0"]
             end
 
             subgraph D2["Deploy MultiClusterService"]
                 subgraph DM["mcs-301-upgrade"]
                     direction TB
-                    M1["traefik-41-2-0"] --> M2["cert-manager-1-20-2"] --> M3["kserve-crd-0-18-0"]
+                    M1["traefik-41-2-0"] --> M2["cert-manager-1-19-3"] --> M3["kserve-crd-0-18-0"]
                 end
             end
 
@@ -59,12 +59,12 @@ flowchart LR
                 end
 
                 %% Own left-to-right box, the only way to keep the two versions
-                %% on one row: an arrow between them would rank 1.21.1 lower.
+                %% on one row: an arrow between them would rank 1.21.3 lower.
                 %% Linked box to box, not node to node -- a node reaching out of
                 %% a subgraph makes mermaid drop its direction.
                 subgraph UC[" "]
                     direction LR
-                    V2["cert-manager-1-20-2"] --> V4["cert-manager-1-21-1"]
+                    V2["cert-manager-1-19-3"] --> V4["cert-manager-1-21-3"]
                 end
 
                 UC --> V3["kserve-crd-0-18-0"]

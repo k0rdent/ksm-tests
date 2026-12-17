@@ -7,10 +7,10 @@ description: >-
 
 templateChain:
   supportedTemplates:
-    - version: 1.20.2
+    - version: 1.19.3
       availableUpgrades:
-        - 1.21.1
-    - version: 1.21.1
+        - 1.21.3
+    - version: 1.21.3
 
 upgrade:
   graceSeconds: 120
@@ -18,13 +18,13 @@ upgrade:
     # Not reachable per the chain, though its ServiceTemplate exists.
     - version: 1.20.3
       expect: rejected
-    - version: 1.21.1
+    - version: 1.21.3
       expect: applied
 
 services:
   - name: cert-manager
     chart: cert-manager
-    version: 1.20.2
+    version: 1.19.3
     repo: oci://ghcr.io/k0rdent/catalog/charts
     namespace: cert-manager
     waitForPods: cert-manager-

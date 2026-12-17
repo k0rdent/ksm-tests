@@ -29,13 +29,13 @@ flowchart LR
             direction LR
             subgraph D1["Install ServiceTemplates"]
                 direction TB
-                T1["traefik-41-2-0"] ~~~ T2["cert-manager-1-20-2"] ~~~ T3["kserve-crd-0-18-0"]
+                T1["traefik-41-2-0"] ~~~ T2["cert-manager-1-19-3"] ~~~ T3["kserve-crd-0-18-0"]
             end
 
             subgraph D2["Deploy MultiClusterService"]
                 subgraph DM["mcs-202-svcdep-invalid"]
                     direction TB
-                    M1["traefik-41-2-0<br/>kept"] --> M2["cert-manager-1-20-2<br/>failed"] --> M3["kserve-crd-0-18-0<br/>never installed"]
+                    M1["traefik-41-2-0<br/>kept"] --> M2["cert-manager-1-19-3<br/>failed"] --> M3["kserve-crd-0-18-0<br/>never installed"]
                 end
             end
 

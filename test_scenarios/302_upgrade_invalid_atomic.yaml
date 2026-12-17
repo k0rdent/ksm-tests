@@ -17,7 +17,7 @@ upgrade:
     - name: cert-manager
       # A real version bump with one rejected value on top, so the upgrade is
       # what fails. crds.enabled is repeated because an override replaces.
-      version: 1.21.1
+      version: 1.21.3
       values: |
         cert-manager:
           crds:
@@ -37,7 +37,7 @@ upgrade:
     failed: cert-manager
     # After the rollback the release must be serving this chart version again,
     # healthy, rather than sitting in a failed upgrade.
-    rolledBackTo: 1.20.2
+    rolledBackTo: 1.19.3
     untouched:
       - traefik
       - kserve-crd
@@ -52,7 +52,7 @@ services:
 
   - name: cert-manager
     chart: cert-manager
-    version: 1.20.2
+    version: 1.19.3
     repo: oci://ghcr.io/k0rdent/catalog/charts
     namespace: cert-manager
     dependsOn: traefik

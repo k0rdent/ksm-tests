@@ -2,12 +2,12 @@
 
 ## Tested steps
 
-1. Install the ServiceTemplates for both versions — the deployed `1.20.2` and the
-   upgrade target `1.21.1` — and wait for each to report `valid`.
+1. Install the ServiceTemplates for both versions — the deployed `1.19.3` and the
+   upgrade target `1.21.3` — and wait for each to report `valid`.
 2. No ServiceTemplateChain is created, so nothing gates the upgrade and any declared
    template is accepted.
-3. Deploy one MultiClusterService with `cert-manager` on `1.20.2`, pods ready.
-4. Ask for `1.21.1`: the helm release has to end up on that version, `deployed`.
+3. Deploy one MultiClusterService with `cert-manager` on `1.19.3`, pods ready.
+4. Ask for `1.21.3`: the helm release has to end up on that version, `deployed`.
 5. Remove the services: MCS, ServiceSet, helm release and workloads all gone.
 
 ## Scenario schema
@@ -22,12 +22,12 @@ flowchart LR
             direction LR
             subgraph D1["Install ServiceTemplates"]
                 direction TB
-                T1["cert-manager-1-20-2"] ~~~ T2["cert-manager-1-21-1"]
+                T1["cert-manager-1-19-3"] ~~~ T2["cert-manager-1-21-3"]
             end
 
             subgraph D2["Deploy MultiClusterService"]
                 subgraph DM["mcs-501-no-chain"]
-                    M1["cert-manager-1-20-2"]
+                    M1["cert-manager-1-19-3"]
                 end
             end
 
@@ -39,7 +39,7 @@ flowchart LR
         subgraph U1["Direct upgrade"]
             subgraph UM["mcs-501-no-chain"]
                 direction LR
-                V1["cert-manager-1-20-2"] --> V2["cert-manager-1-21-1"]
+                V1["cert-manager-1-19-3"] --> V2["cert-manager-1-21-3"]
             end
         end
     end
