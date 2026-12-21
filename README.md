@@ -160,6 +160,11 @@ scripts/            the entry points below, plus the provider helpers copied
                     request here or by hand
 ```
 
+## Releasing
+
+Bump `VERSION` in a PR. When it merges, the Release workflow tags the commit
+`v<VERSION>` and publishes a GitHub release with notes from the merged PRs.
+
 ## Running locally
 
 ### Create testing k0rdent cluster
