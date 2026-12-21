@@ -164,6 +164,7 @@ scripts/            the entry points below, plus the provider helpers copied
 
 Bump `VERSION` in a PR. When it merges, the Release workflow tags the commit
 `v<VERSION>` and publishes a GitHub release with notes from the merged PRs.
+Until then, Release Notes Preview keeps those notes in a comment on the PR.
 
 ## Running locally
 

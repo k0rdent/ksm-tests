@@ -1,0 +1,62 @@
+name: Release Notes Preview
+
+# A PR that bumps VERSION gets a comment with the notes Release will publish
+# once it merges, refreshed on every push. pull_request_target, because a PR
+# from a fork gets a read-only token and generate-notes needs write. So the
+# PR's code is never checked out or run: only VERSION is read, as data.
+on:
+  pull_request_target:
+    branches: [main]
+    paths: [VERSION]
+
+permissions:
+  contents: write # releases/generate-notes
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Preview
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Comment the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          marker='<!-- release-notes-preview -->'
+          version="$(gh api "repos/$HEAD_REPO/contents/VERSION?ref=$HEAD_SHA" \
+            -H 'Accept: application/vnd.github.raw' | tr -d '[:space:]')"
+          tag="v$version"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] \
+            || { echo "::error::VERSION is not a semver: '$version'"; exit 1; }
+
+          {
+            echo "$marker"
+            if gh api "repos/$REPO/git/ref/tags/$tag" >/dev/null 2>&1; then
+              echo "\`$tag\` already exists: merging this releases nothing."
+            else
+              echo "## Release notes preview: \`$tag\`"
+              echo
+              # Same defaults as gh release create --generate-notes in release.yml.
+              gh api "repos/$REPO/releases/generate-notes" \
+                -f tag_name="$tag" -f target_commitish="$BASE_REF" --jq .body
+            fi
+          } > notes.md
+
+          # One comment per PR, edited in place.
+          id="$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" \
+            | sed -n 1p)"
+          if [[ -n "$id" ]]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@notes.md >/dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@notes.md >/dev/null
+          fi
