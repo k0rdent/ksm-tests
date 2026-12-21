@@ -83,7 +83,7 @@ fi
 # changes the manifests we generate.
 is_mikefarah_yq() {
     command -v yq >/dev/null 2>&1 || return 1
-    yq --version 2>&1 | grep -qi mikefarah
+    yq --version 2>&1 | grep -i mikefarah >/dev/null
 }
 
 if needs_install yq || ! is_mikefarah_yq; then
@@ -115,7 +115,7 @@ command -v envsubst >/dev/null 2>&1 \
     || die "'envsubst' is required (Debian/Ubuntu: apt-get install gettext-base, macOS: brew install gettext)."
 
 step "Versions"
-kubectl version --client 2>/dev/null | head -1
+kubectl version --client 2>/dev/null | sed -n 1p
 helm version --short
 yq --version
 jq --version

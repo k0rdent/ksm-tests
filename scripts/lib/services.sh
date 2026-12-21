@@ -242,7 +242,7 @@ chain_name() {
 
 # chain_service -- chain scenarios cover one application, so the first one.
 chain_service() {
-    services_rows | head -1 | cut -d'|' -f1
+    services_rows | sed -n 1p | cut -d'|' -f1
 }
 
 # chain_versions -- every version named in supportedTemplates.

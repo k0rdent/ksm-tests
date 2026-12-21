@@ -345,7 +345,7 @@ require_kcm() {
 # The python one accepts the same expressions but emits JSON and rejects -i.
 require_yq() {
     require_cmd yq
-    yq --version 2>&1 | grep -qi mikefarah \
+    yq --version 2>&1 | grep -i mikefarah >/dev/null \
         || die "yq at $(command -v yq) is not mikefarah/yq. Run ./scripts/steps/deps.sh"
 }
 
@@ -409,7 +409,7 @@ template_name() {
 built_field() {
     local file="${2:-$ENVDIR/kcm-build.env}"
     [[ -f "$file" ]] || return 0
-    sed -n "s/^$1='\(.*\)'\$/\1/p; s/^$1=\([^']*\)\$/\1/p" "$file" 2>/dev/null | head -1
+    sed -n "s/^$1='\(.*\)'\$/\1/p; s/^$1=\([^']*\)\$/\1/p" "$file" 2>/dev/null | sed -n 1p
 }
 
 # list_scenarios -- one scenario stem per line, sorted.

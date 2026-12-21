@@ -240,7 +240,7 @@ describe_stuck() {
 
     echo "── $kind/$name finalizers and status"
     kube "${args[@]}" -o jsonpath='{"finalizers: "}{.metadata.finalizers}{"\ndeletionTimestamp: "}{.metadata.deletionTimestamp}{"\n"}' 2>/dev/null || true
-    kube "${args[@]}" -o yaml 2>/dev/null | sed -n '/^status:/,$p' | head -40 || true
+    kube "${args[@]}" -o yaml 2>/dev/null | sed -n '/^status:/,$p' | sed -n 1,40p || true
 
     echo "── ServiceSets"
     kube get servicesets -A -o wide 2>/dev/null || true

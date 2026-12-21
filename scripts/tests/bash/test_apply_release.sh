@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/helpers.sh"
 BIN_DIR="$REPO_ROOT/.bin"
 export BIN_DIR
 PATH="$BIN_DIR:$PATH"
-if ! yq --version 2>&1 | grep -qi mikefarah; then
+if ! yq --version 2>&1 | grep -i mikefarah >/dev/null; then
     echo "  ! mikefarah/yq not installed, skipping"
     exit 0
 fi

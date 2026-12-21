@@ -40,7 +40,7 @@ else
 fi
 
 if command -v docker >/dev/null 2>&1 \
-   && docker ps -a --format '{{.Names}}' | grep -qx "$ADOPTED_CLUSTER_NAME"; then
+   && docker ps -a --format '{{.Names}}' | grep -x "$ADOPTED_CLUSTER_NAME" >/dev/null; then
     log "Removing container '$ADOPTED_CLUSTER_NAME'"
     docker rm -vf "$ADOPTED_CLUSTER_NAME" >/dev/null 2>&1
 fi

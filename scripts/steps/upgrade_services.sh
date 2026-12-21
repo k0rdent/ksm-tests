@@ -156,7 +156,7 @@ if [[ -n "$ROLLED_BACK_TO" ]]; then
         elapsed=$(( elapsed + 5 ))
     done
 else
-    watch_svc="$(upgrade_expect_list rolledOut | head -1)"
+    watch_svc="$(upgrade_expect_list rolledOut | sed -n 1p)"
     step "Waiting for '$watch_svc' to reach the upgraded version"
     ns="$(service_field "$watch_svc" namespace)"
     chart="$(service_field "$watch_svc" chart)"

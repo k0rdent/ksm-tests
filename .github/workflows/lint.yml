@@ -34,6 +34,15 @@ jobs:
           shellcheck scripts/*.sh scripts/steps/*.sh scripts/utils/*.sh \
             scripts/lib/*.sh scripts/tests/bash/*.sh
 
+      - name: No early-exiting pipe readers
+        # head and grep -q/-m stop reading, the writer gets SIGPIPE and pipefail
+        # fails the step with 141 at random; use sed -n 1p or grep >/dev/null.
+        run: |
+          if grep -rnE '\|\s*(head\b|grep\s+-[a-zA-Z]*[qm])' scripts; then
+            echo "::error::Pipe into head or grep -q/-m; see the comment in lint.yml"
+            exit 1
+          fi
+
   actionlint:
     name: actionlint
     runs-on: ubuntu-24.04

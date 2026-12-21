@@ -9,7 +9,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 have_yq=false
-if command -v yq >/dev/null 2>&1 && yq --version 2>&1 | grep -qi mikefarah; then
+if command -v yq >/dev/null 2>&1 && yq --version 2>&1 | grep -i mikefarah >/dev/null; then
     have_yq=true
 fi
 

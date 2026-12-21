@@ -30,7 +30,7 @@ free_port() {
 
 # published_port CONTAINER PORT -- host port a container port maps to.
 published_port() {
-    docker port "$1" "$2" 2>/dev/null | head -1 | awk -F: '{print $NF}'
+    docker port "$1" "$2" 2>/dev/null | sed -n 1p | awk -F: '{print $NF}'
 }
 
 # container_ip NAME NETWORK -- its address on that docker network.
@@ -54,7 +54,7 @@ ensure_network() {
 connect_network() {
     local network="$1" container="$2"
     if docker network inspect "$network" --format '{{range .Containers}}{{.Name}} {{end}}' \
-        | tr ' ' '\n' | grep -qx "$container"; then
+        | tr ' ' '\n' | grep -x "$container" >/dev/null; then
         log "Container '$container' is already on network '$network'"
     else
         docker network connect "$network" "$container"

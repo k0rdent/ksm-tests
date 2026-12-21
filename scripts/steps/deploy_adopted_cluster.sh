@@ -55,7 +55,7 @@ write_k0s_kubeconfig "$ADOPTED_CLUSTER_NAME" "https://$ADOPTED_IP:6443" "$INCLUS
 log "in KCM:  $ADOPTED_IP:6443"
 
 step "Waiting for the adopted cluster's node"
-until KUBECONFIG="$KUBECONFIG_ADOPTED" kubectl get nodes --no-headers 2>/dev/null | grep -q .; do
+until KUBECONFIG="$KUBECONFIG_ADOPTED" kubectl get nodes --no-headers 2>/dev/null | grep . >/dev/null; do
     sleep 2
 done
 # The shared wait, as in deploy_mgmt_cluster.sh: one definition of ready, a
@@ -78,7 +78,7 @@ RELEASE_ENV="$ENVDIR/release.env"
 source "$RELEASE_ENV"
 # The template the ClusterDeployment references, by the name apply_release.sh
 # actually applied -- the version is in it, so it must not be guessed.
-CLUSTER_TEMPLATE="$(tr ' ' '\n' <<< "${CLUSTER_TEMPLATES:-}" | grep '^adopted-cluster' | head -1)"
+CLUSTER_TEMPLATE="$(tr ' ' '\n' <<< "${CLUSTER_TEMPLATES:-}" | grep '^adopted-cluster' | sed -n 1p)"
 [[ -n "$CLUSTER_TEMPLATE" ]] \
     || die "No adopted-cluster ClusterTemplate was applied. KCM_CLUSTER_TEMPLATES='$KCM_CLUSTER_TEMPLATES'"
 

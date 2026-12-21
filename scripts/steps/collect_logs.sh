@@ -30,7 +30,7 @@ if [[ -z "$KCM" && -L "$KUBECONFIG_MGMT" ]]; then
     MGMT_CLUSTER_NAME="k0rdent-$(basename "$(readlink "$KUBECONFIG_MGMT")" | sed 's/^kcfg_k0rdent_//')"
 fi
 
-if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -qx "$MGMT_CLUSTER_NAME"; then
+if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -x "$MGMT_CLUSTER_NAME" >/dev/null; then
     dump k0s-status.txt docker exec "$MGMT_CLUSTER_NAME" k0s status
     dump mgmt-container.log docker logs --tail 500 "$MGMT_CLUSTER_NAME"
 fi

@@ -118,7 +118,7 @@ fi
 
 if command -v docker >/dev/null 2>&1; then
     for container in "$MGMT_CLUSTER_NAME" "$ADOPTED_CLUSTER_NAME" "$REGISTRY_NAME"; do
-        if docker ps -a --format '{{.Names}}' | grep -qx "$container"; then
+        if docker ps -a --format '{{.Names}}' | grep -x "$container" >/dev/null; then
             log "Removing container '$container'"
             docker rm -vf "$container" >/dev/null 2>&1
         fi

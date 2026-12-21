@@ -28,7 +28,7 @@ fi
 step "Verifying the installed provider set"
 read -ra expected <<< "$KCM_PROVIDERS"
 for provider in "${expected[@]}"; do
-    kube get management kcm -o jsonpath='{.spec.providers[*].name}' | tr ' ' '\n' | grep -qx "$provider" \
+    kube get management kcm -o jsonpath='{.spec.providers[*].name}' | tr ' ' '\n' | grep -x "$provider" >/dev/null \
         || die "Provider '$provider' is missing from Management.spec.providers"
     log "✅ $provider"
 done

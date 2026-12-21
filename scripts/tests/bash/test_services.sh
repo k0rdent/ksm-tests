@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/helpers.sh"
 BIN_DIR="$REPO_ROOT/.bin"
 export BIN_DIR
 PATH="$BIN_DIR:$PATH"
-if ! yq --version 2>&1 | grep -qi mikefarah; then
+if ! yq --version 2>&1 | grep -i mikefarah >/dev/null; then
     echo "  ! mikefarah/yq not installed, skipping"
     exit 0
 fi
@@ -105,7 +105,7 @@ assert_eq "namespaces are deduplicated" "cert-manager kserve" \
 # An empty optional field must not shift the later ones. A whitespace IFS
 # collapses runs of separators, which silently moved waitForPods into dependsOn.
 assert_eq "every row has 7 fields" 7 \
-    "$(services_rows | head -1 | awk -F'|' '{print NF}')"
+    "$(services_rows | sed -n 1p | awk -F'|' '{print NF}')"
 while IFS="$SERVICE_SEP" read -r n _c _v _r _ns dep wait; do
     [[ "$n" == cert-manager ]] || continue
     assert_eq "cert-manager has no dependsOn" "" "$dep"
