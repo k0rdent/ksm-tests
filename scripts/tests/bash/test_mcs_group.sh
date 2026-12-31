@@ -67,6 +67,10 @@ assert_eq "each renders only its own services" "traefik" \
 tmpl="$(mktemp)"
 render_templates "$tmpl" initial
 assert_eq "templates are rendered for both" "2" "$(grep -c '^kind: ServiceTemplate' "$tmpl")"
+assert_eq "all_versions_for finds MCS 0 service version" "1.19.3" \
+    "$(all_versions_for cert-manager)"
+assert_eq "all_versions_for finds MCS 1 service version" "41.2.0" \
+    "$(all_versions_for traefik)"
 
 # ── 402_mcsdep_invalid ───────────────────────────────────────────────
 SERVICES_FILE="$SCENARIOS_DIR/402_mcsdep_invalid.yaml"
