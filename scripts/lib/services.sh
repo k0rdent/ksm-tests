@@ -273,7 +273,13 @@ upgrade_step_list() { # upgrade_step_list IDX FIELD
 # all_versions_for NAME -- every version needing a ServiceTemplate: declared,
 # named by the chain, or an upgrade target.
 all_versions_for() {
-    { service_field "$1" version
+    { if is_multi_mcs; then
+          NAME="$1" yq -r \
+              '.multiClusterServices[].services[] | select(.name == strenv(NAME)) | .version // ""' \
+              "$SERVICES_FILE"
+      else
+          service_field "$1" version
+      fi
       chain_versions
       local i
       for (( i = 0; i < $(upgrade_steps); i++ )); do upgrade_step_field "$i" version; done
